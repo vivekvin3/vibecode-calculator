@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="A simple calculator built with HTML, CSS, and JavaScript." />
+    <title>Calculator</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="calculator">
+      <!-- Brand label, like the name plate on a real calculator. -->
+      <div class="calculator__brand">VibeCode&nbsp;&middot;&nbsp;CALC&#8209;100</div>
+
+      <!--
+        The display is wrapped so we can give it a recessed "LCD screen" look
+        with the actual digits sitting inside the inset frame.
+      -->
+      <div class="calculator__screen">
+        <div class="calculator__display" id="display">0</div>
+      </div>
+
+      <!--
+        Buttons live in a CSS grid (4 columns, 5 rows).
+        Each button has:
+          - data-type:  what kind of button it is ("number", "operator", "equals", "decimal", "clear")
+          - data-value: the symbol it represents (only meaningful for numbers and operators)
+        One JavaScript click listener reads these attributes to decide what to do.
+      -->
+      <div class="calculator__buttons">
+        <button class="btn btn--clear"    data-type="clear">AC</button>
+        <button class="btn btn--operator" data-type="operator" data-value="/">&divide;</button>
+
+        <button class="btn btn--number"   data-type="number" data-value="7">7</button>
+        <button class="btn btn--number"   data-type="number" data-value="8">8</button>
+        <button class="btn btn--number"   data-type="number" data-value="9">9</button>
+        <button class="btn btn--operator" data-type="operator" data-value="*">&times;</button>
+
+        <button class="btn btn--number"   data-type="number" data-value="4">4</button>
+        <button class="btn btn--number"   data-type="number" data-value="5">5</button>
+        <button class="btn btn--number"   data-type="number" data-value="6">6</button>
+        <button class="btn btn--operator" data-type="operator" data-value="-">&minus;</button>
+
+        <button class="btn btn--number"   data-type="number" data-value="1">1</button>
+        <button class="btn btn--number"   data-type="number" data-value="2">2</button>
+        <button class="btn btn--number"   data-type="number" data-value="3">3</button>
+        <button class="btn btn--operator" data-type="operator" data-value="+">+</button>
+
+        <button class="btn btn--number btn--wide" data-type="number" data-value="0">0</button>
+        <button class="btn btn--number"   data-type="decimal">.</button>
+        <button class="btn btn--equals"   data-type="equals">=</button>
+      </div>
+    </main>
+
+    <script src="script.js" defer></script>
+  </body>
+</html>

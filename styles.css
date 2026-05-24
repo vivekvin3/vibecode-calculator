@@ -1,0 +1,272 @@
+/* =========================================================================
+   Calculator stylesheet
+   -------------------------------------------------------------------------
+   Goal: make the page LOOK like a real physical calculator, not a
+   generic web app. The key tricks we use:
+
+     - The body looks like a moulded plastic chassis (gradient + subtle
+       inner highlight at the top edge).
+     - The display is RECESSED into the chassis (inset shadow) and uses
+       a digital, monospace font on a dark LCD-coloured background.
+     - The buttons look RAISED off the chassis (gradient fill + a thick
+       bottom shadow that acts as the "side" of the key). When clicked
+       the key visibly compresses down into the chassis.
+
+   Sections, top to bottom:
+     1. Design tokens (CSS variables).
+     2. Page reset + workshop-style backdrop.
+     3. Calculator chassis.
+     4. Brand label.
+     5. LCD screen + display digits.
+     6. Buttons (grid + variants + pressed state).
+     7. Responsive tweaks.
+   ========================================================================= */
+
+/* 1. Design tokens ---------------------------------------------------- */
+:root {
+  /* The "plastic" body of the calculator */
+  --chassis-top:        #2f3640;
+  --chassis-bottom:     #1c2128;
+  --chassis-edge:       #0d1117;
+
+  /* The LCD screen */
+  --screen-frame:       #14181d;
+  --screen-glass-top:   #b6c2a5;
+  --screen-glass-bot:   #9fac8f;
+  --screen-digit:       #1a1f17;
+
+  /* Button colours: each pair is "top of key" / "bottom of key" for the
+     gradient that gives buttons a subtle rounded-cap appearance. */
+  --num-top:        #3d4450;
+  --num-bottom:     #2a303a;
+  --num-text:       #f5f7fa;
+
+  --op-top:         #ff9f43;
+  --op-bottom:      #e07a16;
+  --op-text:        #1a1006;
+
+  --eq-top:         #1abc7b;
+  --eq-bottom:      #129960;
+  --eq-text:        #04130c;
+
+  --clear-top:      #ff6b6b;
+  --clear-bottom:   #d93939;
+  --clear-text:     #2a0a0a;
+
+  /* The shadow underneath each key — this is what makes them feel raised. */
+  --key-depth:      4px;
+  --key-shadow-color: rgba(0, 0, 0, 0.45);
+
+  --radius-chassis: 28px;
+  --radius-screen:  10px;
+  --radius-key:     12px;
+  --gap:            10px;
+  --pad:            18px;
+
+  /* A monospace stack — first font available wins. These are common
+     digital-looking faces shipped with macOS / Windows / Linux. */
+  --font-display: "DS-Digital", "Digital-7", "Share Tech Mono",
+                  "Menlo", "Consolas", "Courier New", monospace;
+}
+
+/* 2. Reset & backdrop ------------------------------------------------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+}
+
+body {
+  font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  /* A soft, slightly warm "workbench" background so the calculator
+     reads as an object sitting on a surface, not a floating UI panel. */
+  background:
+    radial-gradient(circle at 20% 0%,  #3b4252 0%, transparent 50%),
+    radial-gradient(circle at 80% 100%, #4c1d95 0%, transparent 50%),
+    #11151c;
+  background-attachment: fixed;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+/* 3. Calculator chassis ----------------------------------------------- */
+.calculator {
+  width: 100%;
+  max-width: 320px;
+  padding: 16px 14px 18px;
+  border-radius: var(--radius-chassis);
+
+  /* The vertical gradient makes the chassis look moulded, with light
+     catching the top edge and the bottom falling into shadow. */
+  background:
+    linear-gradient(180deg, var(--chassis-top) 0%, var(--chassis-bottom) 100%);
+
+  /* Layered shadows:
+       1. The thin dark line is the bevelled "edge" of the calculator.
+       2. The bright inner line at the very top is light reflecting off
+          the plastic's rim.
+       3. The big soft drop shadow is the calculator's shadow on the desk. */
+  box-shadow:
+    0 0 0 1px var(--chassis-edge),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 20px 40px -10px rgba(0, 0, 0, 0.55),
+    0 30px 60px -20px rgba(0, 0, 0, 0.4);
+
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* 4. Brand label ------------------------------------------------------ */
+.calculator__brand {
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-align: center;
+  color: rgba(255, 255, 255, 0.35);
+  /* Slight indent and a hair-thin line below mimics a silk-screened
+     name plate on real consumer electronics. */
+  padding-bottom: 4px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+  text-transform: uppercase;
+}
+
+/* 5. Screen + display digits ------------------------------------------ */
+.calculator__screen {
+  /* The frame is darker than the chassis so the screen looks set INTO
+     the body. The inset shadows on the inside reinforce that. */
+  background: var(--screen-frame);
+  border-radius: var(--radius-screen);
+  padding: 6px;
+  box-shadow:
+    inset 0 2px 4px rgba(0, 0, 0, 0.6),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.04),
+    0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+.calculator__display {
+  /* This is the "glass" — a pale greenish tint like an old LCD. */
+  background:
+    linear-gradient(180deg, var(--screen-glass-top) 0%, var(--screen-glass-bot) 100%);
+  color: var(--screen-digit);
+  border-radius: 6px;
+  padding: 14px 16px 12px;
+  min-height: 78px;
+
+  font-family: var(--font-display);
+  font-size: 2.6rem;
+  font-weight: 400;
+  letter-spacing: 0.05em;
+  line-height: 1;
+  text-align: right;
+  overflow-wrap: anywhere;
+
+  /* Bottom-right alignment matches every real calculator on Earth. */
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+
+  /* Very subtle inner top shadow makes the LCD look slightly recessed
+     even inside its own frame. */
+  box-shadow: inset 0 2px 0 rgba(0, 0, 0, 0.08);
+}
+
+.calculator__display--error {
+  color: #8b0000;
+  font-size: 1.5rem;
+}
+
+/* 6. Buttons ---------------------------------------------------------- */
+.calculator__buttons {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--gap);
+}
+
+.btn {
+  appearance: none;
+  -webkit-tap-highlight-color: transparent;
+  border: none;
+  border-radius: var(--radius-key);
+  padding: 16px 0 14px;
+  font-family: inherit;
+  font-size: 1.35rem;
+  font-weight: 600;
+  cursor: pointer;
+  user-select: none;
+
+  /* Default shading — variants below override the colours. */
+  background: linear-gradient(180deg, var(--num-top) 0%, var(--num-bottom) 100%);
+  color: var(--num-text);
+
+  /* These three shadows are what make the key feel physical:
+       1. A small inner top highlight (like light hitting the top edge).
+       2. A "depth" shadow below the button — this is its 3D side.
+       3. A diffuse drop shadow that grounds the key on the chassis. */
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 var(--key-depth) 0 var(--key-shadow-color),
+    0 calc(var(--key-depth) + 2px) 6px rgba(0, 0, 0, 0.25);
+
+  /* When the key is pressed we will translate it DOWN by --key-depth,
+     so the transition handles both. */
+  transition: box-shadow 80ms ease, transform 80ms ease;
+}
+
+/* The "pressed" effect: key sinks into the chassis. */
+.btn:active {
+  transform: translateY(var(--key-depth));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 0 0 var(--key-shadow-color),
+    0 1px 2px rgba(0, 0, 0, 0.2);
+}
+
+.btn:focus-visible {
+  outline: 2px solid #60a5fa;
+  outline-offset: 3px;
+}
+
+/* Button variants — just colour overrides. The 3D effect comes from
+   the base .btn rules above. */
+.btn--clear {
+  grid-column: span 3;
+  background: linear-gradient(180deg, var(--clear-top) 0%, var(--clear-bottom) 100%);
+  color: var(--clear-text);
+}
+
+.btn--operator {
+  background: linear-gradient(180deg, var(--op-top) 0%, var(--op-bottom) 100%);
+  color: var(--op-text);
+  font-size: 1.5rem;
+}
+
+.btn--equals {
+  background: linear-gradient(180deg, var(--eq-top) 0%, var(--eq-bottom) 100%);
+  color: var(--eq-text);
+  font-size: 1.6rem;
+}
+
+/* The wider "0" key, like a real calculator. */
+.btn--wide { grid-column: span 2; }
+
+/* 7. Responsive tweaks ------------------------------------------------ */
+@media (max-width: 360px) {
+  :root {
+    --gap: 8px;
+    --pad: 14px;
+    --key-depth: 3px;
+  }
+
+  .btn { padding: 13px 0 11px; font-size: 1.2rem; }
+  .calculator__display { font-size: 2.1rem; min-height: 64px; }
+}
